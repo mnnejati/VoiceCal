@@ -51,6 +51,13 @@ class SettingsStore(context: Context) {
             prefs.edit().putString(KEY_GEMINI_API_KEY, value.trim()).apply()
         }
 
+    /** Name of the Gemini model that produced the most recent transcription (shown in Settings). */
+    var lastGeminiModelUsed: String
+        get() = prefs.getString(KEY_LAST_GEMINI_MODEL, "") ?: ""
+        set(value) {
+            prefs.edit().putString(KEY_LAST_GEMINI_MODEL, value).apply()
+        }
+
     var elevenLabsApiKey: String
         get() = prefs.getString(KEY_ELEVENLABS_API_KEY, "") ?: ""
         set(value) {
@@ -91,6 +98,7 @@ class SettingsStore(context: Context) {
         private const val KEY_ONLINE_PROVIDER = "online_provider"
         private const val KEY_GEMINI_API_KEY = "gemini_api_key"
         private const val KEY_ELEVENLABS_API_KEY = "elevenlabs_api_key"
+        private const val KEY_LAST_GEMINI_MODEL = "last_gemini_model"
         private const val KEY_ALARM_SOUND = "alarm_sound_uri"
         private const val KEY_ALARM_DURATION = "alarm_duration_seconds"
         private const val KEY_ALARM_ENABLED = "alarm_enabled"

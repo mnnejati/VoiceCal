@@ -200,7 +200,7 @@ class AppointmentViewModel(application: Application) : AndroidViewModel(applicat
                     }
                     val transcriber: TranscriptionEngine = when (provider) {
                         OnlineProvider.GROQ -> GroqWhisperTranscriber(key)
-                        OnlineProvider.GEMINI -> GeminiTranscriber(key)
+                        OnlineProvider.GEMINI -> GeminiTranscriber(key) { usedModel -> settings.lastGeminiModelUsed = usedModel }
                         OnlineProvider.ELEVENLABS -> ElevenLabsTranscriber(key)
                     }
                     withContext(Dispatchers.IO) { transcriber.transcribe(audioPath) }

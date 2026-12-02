@@ -14,16 +14,33 @@ object ModelInfo {
     const val EXTRACTION_MODEL_DISPLAY = "GPT-OSS 120B (Groq)"
 
     // --- Google Gemini (speech-to-text) ---
-    // Google renames/retires Gemini models often, and free-tier quotas are counted PER MODEL.
-    // GeminiTranscriber tries these in order and moves to the next one when a model is
-    // unknown/retired (404) or its free quota is exhausted (429). To adapt to a new model
-    // name, just edit this list — nothing else needs to change.
+    // Tried IN THIS ORDER, strongest first; the next one is used only when a model fails
+    // (unknown/retired, quota used up, overloaded, returns nothing, rejects the request).
+    //  1. gemini-3.5-transcribe : Google's dedicated speech-to-text model (public preview since
+    //     Aug 2026), explicitly lists Farsi (fa-IR) and supports custom vocabulary.
+    //  2. gemini-3.8-flash      : newest general Flash model confirmed in Google's docs.
+    //  3. gemini-3.6-flash      : general Flash model reported to transcribe correctly over REST.
+    //  4. gemini-3.5-flash-lite : lightest/cheapest, last resort (largest free daily quota).
+    // NOTE: no public Persian benchmark ranks these models; the order follows "dedicated ASR
+    // model first, then general models from most to least capable". Model names change often —
+    // to adapt, just edit this list (the first entry may be the dedicated model, see below).
     val GEMINI_MODEL_CANDIDATES = listOf(
-        "gemini-3.5-flash-lite",
+        "gemini-3.5-transcribe",
         "gemini-3.8-flash",
-        "gemini-2.5-flash"
+        "gemini-3.6-flash",
+        "gemini-3.5-flash-lite"
     )
-    const val GEMINI_MODEL_DISPLAY = "Gemini Flash (Google)"
+    /** This one uses the dedicated Interactions-API transcription request (language + vocabulary);
+     * every other candidate uses a normal generateContent request with a transcription prompt. */
+    const val GEMINI_DEDICATED_TRANSCRIBE_MODEL = "gemini-3.5-transcribe"
+    const val GEMINI_MODEL_DISPLAY = "Gemini (Google)"
+
+    /** Hints for the dedicated model: place types, titles and names it tends to get wrong. */
+    val GEMINI_CUSTOM_VOCABULARY = listOf(
+        "درمانگاه", "دندانپزشکی", "بیمارستان", "آرایشگاه", "فیزیوتراپی",
+        "ابوالفضل", "محمدرضا", "علیرضا", "امیرحسین", "فاطمه", "زهرا",
+        "رزین‌شهر", "حاج آقا", "حاجیه خانم", "امشب", "پس‌فردا", "اردیبهشت", "شهریور"
+    )
 
     // --- ElevenLabs (speech-to-text) ---
     const val ELEVENLABS_MODEL_ID = "scribe_v2"

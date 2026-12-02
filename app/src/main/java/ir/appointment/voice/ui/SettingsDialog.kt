@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.sp
 import ir.appointment.voice.BuildConfig
 import ir.appointment.voice.data.OnlineProvider
 import ir.appointment.voice.data.RecognitionMode
+import ir.appointment.voice.data.SettingsStore
 import ir.appointment.voice.ui.theme.AccentTeal
 import ir.appointment.voice.ui.theme.TextSecondary
 import ir.appointment.voice.voice.ModelInfo
@@ -46,6 +47,8 @@ fun SettingsDialog(
 ) {
     var mode by remember { mutableStateOf(currentMode) }
     var provider by remember { mutableStateOf(currentProvider) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val lastGeminiModel = remember { SettingsStore(context).lastGeminiModelUsed }
     var apiKey by remember { mutableStateOf(currentApiKey) }
     var geminiKey by remember { mutableStateOf(currentGeminiKey) }
     var elevenLabsKey by remember { mutableStateOf(currentElevenLabsKey) }
@@ -98,7 +101,7 @@ fun SettingsDialog(
                     Spacer(Modifier.height(2.dp))
 
                     ProviderOption(provider == OnlineProvider.GROQ, { provider = OnlineProvider.GROQ }, "Groq — Whisper Large v3", "سریع و رایگان؛ دقت فارسی متوسط.")
-                    ProviderOption(provider == OnlineProvider.GEMINI, { provider = OnlineProvider.GEMINI }, "Google Gemini", "دقت فارسی بهتر؛ کلید رایگان از aistudio.google.com/apikey (سهمیه‌ی روزانه‌ی محدود).")
+                    ProviderOption(provider == OnlineProvider.GEMINI, { provider = OnlineProvider.GEMINI }, "Google Gemini", "دقت فارسی بهتر؛ ابتدا مدل اختصاصی تبدیل گفتار گوگل، و در صورت مشکل مدل‌های بعدی. کلید رایگان از aistudio.google.com/apikey (سهمیه‌ی محدود).")
                     ProviderOption(provider == OnlineProvider.ELEVENLABS, { provider = OnlineProvider.ELEVENLABS }, "ElevenLabs — Scribe v2", "دقت فارسی بالا؛ کلید از elevenlabs.io (سطح رایگان: سهمیه‌ی ماهانه، فقط استفاده‌ی غیرتجاری).")
 
                     Spacer(Modifier.height(8.dp))
@@ -272,6 +275,9 @@ fun SettingsDialog(
                     Text("مدل‌های آنلاین مورد استفاده:", fontSize = 11.5.sp, color = TextSecondary, fontWeight = FontWeight.Medium)
                     Spacer(Modifier.height(3.dp))
                     Text("• تشخیص گفتار: ${ModelInfo.transcriptionDisplay(provider)}", fontSize = 11.sp, color = TextSecondary)
+                    if (provider == OnlineProvider.GEMINI && lastGeminiModel.isNotBlank()) {
+                        Text("   آخرین مدل Gemini که پاسخ داد: $lastGeminiModel", fontSize = 10.5.sp, color = TextSecondary)
+                    }
                     Text("• استخراج اطلاعات: ${ModelInfo.EXTRACTION_MODEL_DISPLAY}", fontSize = 11.sp, color = TextSecondary)
                 }
             }
